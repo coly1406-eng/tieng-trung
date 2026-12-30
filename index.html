@@ -106,7 +106,46 @@ const P3=rows(`一百零一。|Yìbǎi líng yī.|101.
 const G3=[["<b>百 (bǎi)</b>: số + 百. Hàng ở giữa là 0 thì đọc 零 líng: 101 → 一百零一.",[["101 đọc là?","一百零一","一百一","一百十一"],["200 trong giao tiếp?","两百 liǎngbǎi","两十 liǎngshí","百二 bǎi èr"]]],
 ["<b>千 (qiān)</b>: số + 千 + trăm + chục. Thiếu hàng thì thêm 零: 1.005 → 一千零五.",[["1.005 đọc là?","一千零五","一千五","一百零五"],["3.000 đọc là?","三千 sānqiān","三百 sānbǎi","三万 sānwàn"]]],
 ["<b>万 (wàn)</b> = 10.000, là mốc đọc số lớn. Không nói 十千.",[["10.000 đọc là?","一万","十千","一千万"],["300.000 đọc là?","三十万","三百千","三万"]]]];
-const LS=[["Bài 2: Chào hỏi",W,S,P,G],["Bài 3: Số đếm",W3,S3,P3,G3]];
+const vocab=s=>s.split(";").map(x=>x.split("|"));
+const sents=s=>s.split("\n").map(l=>{const [z,v]=l.split("|"),t=z.split(" ").map(a=>a.split(":"));return [t.map(x=>x[0]).join(" "),t.map(x=>x[1]).join(" "),v,t]});
+const W4=vocab("是|shì|là;不|bù|không;吗|ma|trợ từ câu hỏi;也|yě|cũng;有|yǒu|có;怎么|zěnme|thế nào, làm sao;会|huì|biết, có thể;在|zài|ở, đang;来|lái|đến;从|cóng|từ;哪儿|nǎr|ở đâu;现在|xiànzài|bây giờ;这|zhè|cái này;那|nà|cái kia;人|rén|người;中国|Zhōngguó|Trung Quốc;越南|Yuènán|Việt Nam;汉语|Hànyǔ|tiếng Trung;工作|gōngzuò|công việc;学习|xuéxí|học tập;学生|xuéshēng|học sinh;老师|lǎoshī|giáo viên;公司|gōngsī|công ty;说|shuō|nói;一点|yìdiǎn|một chút");
+const W5=vocab("时间|shíjiān|thời gian;今天|jīntiān|hôm nay;明天|míngtiān|ngày mai;昨天|zuótiān|hôm qua;现在|xiànzài|bây giờ;以前|yǐqián|trước đây;以后|yǐhòu|sau này;早上|zǎoshang|buổi sáng;中午|zhōngwǔ|buổi trưa;下午|xiàwǔ|buổi chiều;晚上|wǎnshang|buổi tối;上午|shàngwǔ|buổi sáng (trước trưa);分钟|fēnzhōng|phút;小时|xiǎoshí|giờ (tiếng);天|tiān|ngày;星期|xīngqī|tuần;月|yuè|tháng;年|nián|năm;早|zǎo|sớm;晚|wǎn|muộn;马上|mǎshàng|ngay lập tức;常常|chángcháng|thường xuyên;有时候|yǒu shíhou|đôi khi;每天|měitiān|mỗi ngày;时候|shíhou|lúc, thời điểm");
+const S4=sents(`你:nǐ 是:shì 越南人:Yuènán_rén 吗:ma|Bạn là người Việt Nam không?
+我:wǒ 没有:méiyǒu 公司:gōngsī|Tôi không có công ty.
+怎么:zěnme 学习:xuéxí 汉语:Hànyǔ|Học tiếng Trung thế nào?
+我:wǒ 在:zài 公司:gōngsī 工作:gōngzuò|Tôi làm việc ở công ty.
+你:nǐ 叫:jiào 什么:shénme 名字:míngzi|Bạn tên là gì?
+你:nǐ 住:zhù 在:zài 哪儿:nǎr|Bạn sống ở đâu?
+你:nǐ 家:jiā 有:yǒu 几:jǐ 口:kǒu 人:rén|Gia đình bạn có mấy người?
+我:wǒ 在:zài 学习:xuéxí 汉语:Hànyǔ|Tôi đang học tiếng Trung.`.replace(/_/g,"\u00a0"));
+const S5=sents(`现在:xiànzài 几:jǐ 点:diǎn|Bây giờ là mấy giờ?
+现在:xiànzài 九:jiǔ 点:diǎn 半:bàn|Bây giờ là 9 giờ rưỡi.
+今天:jīntiān 星期:xīngqī 几:jǐ|Hôm nay là thứ mấy?
+今天:jīntiān 几:jǐ 月:yuè 几:jǐ 号:hào|Hôm nay ngày mấy tháng mấy?
+我:wǒ 今天:jīntiān 很:hěn 忙:máng|Hôm nay tôi rất bận.
+他:tā 晚上:wǎnshang 十:shí 点:diǎn 睡觉:shuìjiào|Anh ấy ngủ lúc 10 giờ tối.
+我:wǒ 明天:míngtiān 要:yào 上班:shàngbān|Ngày mai tôi phải đi làm.
+昨天:zuótiān 是:shì 星期天:xīngqītiān|Hôm qua là Chủ nhật.`);
+const P4=rows(`你好！我叫 Ly。|Nǐ hǎo! Wǒ jiào Ly.|Xin chào! Tôi tên Ly.
+我今年二十五岁。|Wǒ jīnnián èrshíwǔ suì.|Năm nay tôi 25 tuổi.
+我是越南人。|Wǒ shì Yuènán rén.|Tôi là người Việt Nam.
+我住在越南。|Wǒ zhù zài Yuènán.|Tôi sống ở Việt Nam.
+我是老师。|Wǒ shì lǎoshī.|Tôi là giáo viên.
+我在学习汉语。|Wǒ zài xuéxí Hànyǔ.|Tôi đang học tiếng Trung.
+很高兴认识你。|Hěn gāoxìng rènshi nǐ.|Rất vui được quen bạn.`);
+const P5=rows(`今天星期三。|Jīntiān xīngqī sān.|Hôm nay là thứ Tư.
+我每天早上七点起床。|Wǒ měitiān zǎoshang qī diǎn qǐchuáng.|Mỗi ngày tôi dậy lúc 7 giờ sáng.
+我每天工作八个小时。|Wǒ měitiān gōngzuò bā gè xiǎoshí.|Mỗi ngày tôi làm việc 8 tiếng.
+下午我常常很累。|Xiàwǔ wǒ chángcháng hěn lèi.|Buổi chiều tôi thường rất mệt.
+晚上不太忙。|Wǎnshang bú tài máng.|Buổi tối không bận lắm.
+我明天要上班。|Wǒ míngtiān yào shàngbān.|Ngày mai tôi phải đi làm.`);
+const G4=[["<b>吗 (ma)</b> đặt cuối câu để hỏi có / không.",[["“Bạn là người Việt Nam không?”","你是越南人吗？","你吗是越南人？","吗你是越南人？"],["Trả lời “Tôi là người Việt Nam”","我是越南人。","我是越南人吗？","我有越南人。"]]],
+["<b>有 / 没有</b>: có / không có (không nói 不有). <b>怎么 + động từ</b>: làm thế nào.",[["“Tôi không có công ty”","我没有公司。","我不有公司。","我不是公司。"],["“Nói sao?”","怎么说？","说怎么？","哪儿说？"]]],
+["<b>在</b>: ở (+ nơi chốn), làm gì ở đâu (在 + nơi + động từ), đang (在 + động từ).",[["“Tôi làm việc ở công ty”","我在公司工作。","我工作在公司吗？","我公司在工作。"],["我在学习汉语 nghĩa là?","Tôi đang học tiếng Trung","Tôi ở Trung Quốc","Tôi biết tiếng Trung"]]]];
+const G5=[["<b>星期 + số</b>: 星期一 là thứ 2, … 星期六 là thứ 7. Chủ nhật là 星期天.",[["Thứ 2 là?","星期一","星期二","星期天"],["星期五 là thứ mấy?","Thứ 6","Thứ 5","Thứ 7"]]],
+["Thứ tự: <b>năm 年 → tháng 月 → ngày 号</b>.",[["“Ngày 24 tháng 12”","十二月二十四号","二十四号十二月","十二号二十四月"],["Hỏi ngày tháng?","今天几月几号？","现在几点？","今天星期几？"]]],
+["Nói giờ: <b>số + 点 + phút 分</b>; rưỡi là 半. Buổi đứng trước giờ.",[["“7 giờ 30”","七点半","七半点","半七点"],["“3 giờ chiều”","下午三点","三点下午","下午三分"]]]];
+const LS=[["Bài 2: Chào hỏi",W,S,P,G],["Bài 3: Số đếm",W3,S3,P3,G3],["Bài 4: Bản thân",W4,S4,P4,G4],["Bài 5: Thời gian",W5,S5,P5,G5]];
 function viet(){el("p","Viết pinyin cho từng câu (không cần dấu thanh)");
 const norm=s=>s.normalize("NFD").replace(/[^a-z]/gi,"").toLowerCase();
 const ins=P.map(x=>{el("p",`<b>${x[2]}</b>`);const i=el("input","");i.style.cssText="font:inherit;width:90%";i.autocapitalize="off";return i});
