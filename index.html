@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Ôn tiếng Trung</title>
+<meta name="claude:search" content="Game ôn tiếng Trung giao tiếp bài chào hỏi. Người học nhớ từ, ghép câu, luyện nghe và luyện nói bằng giọng đọc mẫu. Giao diện xanh lá, thẻ lớn, dễ bấm.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#eef7ee;--card:#fff;--ink:#163020;--g:#2e7d32;--line:#bcd8bd;--bad:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1c13;--card:#1a2c1f;--ink:#e6f2e6;--g:#66bb6a;--line:#35543b;--bad:#ef9a9a}}
+:root[data-theme=dark]{--bg:#0f1c13;--card:#1a2c1f;--ink:#e6f2e6;--g:#66bb6a;--line:#35543b;--bad:#ef9a9a}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px;text-align:center}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin:4px;cursor:pointer}
+.on{border-color:var(--g);font-weight:700}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-top:10px}
+.zh{font-size:40px}.col button{display:block;width:100%;margin:8px 0}
+#msg{min-height:1.6em;font-weight:700}
+</style></head><body><main>
+<h2>Ôn tiếng Trung giao tiếp</h2>
+<nav id="nav"></nav>
+<div class="card" id="box"></div>
+</main>
+<script>
+let W=`我|wǒ|tôi
+你|nǐ|bạn
+您|nín|ngài, bạn (lịch sự)
+他|tā|anh ấy
+她|tā|cô ấy
+我们|wǒmen|chúng tôi
+你们|nǐmen|các bạn
+他们|tāmen|bọn họ (nam / chung)
+她们|tāmen|bọn họ (nữ)
+你好|nǐ hǎo|xin chào
+您好|nín hǎo|xin chào (lịch sự)
+早上好|zǎoshang hǎo|chào buổi sáng
+晚上好|wǎnshang hǎo|chào buổi tối
+你好吗|nǐ hǎo ma|bạn khỏe không
+我很好|wǒ hěn hǎo|tôi rất khỏe
+谢谢|xièxie|cảm ơn
+不客气|bú kèqi|không có gì
+对不起|duìbuqǐ|xin lỗi
+没关系|méi guānxi|không sao
+再见|zàijiàn|tạm biệt
+认识|rènshi|quen, biết
+很高兴|hěn gāoxìng|rất vui
+我叫|wǒ jiào|tôi tên là
+名字|míngzi|tên
+拜拜|báibái|bye bye`.split("\n").map(s=>s.split("|"));
+let S=`我们:wǒmen 是:shì 学生:xuésheng|Chúng tôi là học sinh.
+你:nǐ 最近:zuìjìn 好:hǎo 吗:ma|Gần đây bạn khỏe không?
+我:wǒ 最近:zuìjìn 很:hěn 好:hǎo|Dạo này tôi rất khỏe.
+今天:jīntiān 忙:máng 吗:ma|Hôm nay bạn bận không?
+不:bù 忙:máng 谢谢:xièxie|Không bận, cảm ơn.
+你:nǐ 是:shì 学生:xuésheng 吗:ma|Bạn là học sinh à?
+很:hěn 高兴:gāoxìng 认识:rènshi 你:nǐ|Rất vui được quen bạn.
+我:wǒ 也:yě 很:hěn 高兴:gāoxìng|Tôi cũng rất vui.
+你:nǐ 今天:jīntiān 好:hǎo 吗:ma|Hôm nay bạn khỏe không?
+好久:hǎojiǔ 不:bú 见:jiàn|Lâu quá không gặp.`.split("\n").map(l=>{const [z,v]=l.split("|"),t=z.split(" ").map(s=>s.split(":"));return [t.map(x=>x[0]).join(" "),t.map(x=>x[1]).join(" "),v,t]});
+let P=`你好！|Nǐ hǎo!|Xin chào!
+我叫 Ly。|Wǒ jiào Ly.|Tôi tên Ly.
+我是老师。|Wǒ shì lǎoshī.|Tôi là giáo viên.
+很高兴认识你。|Hěn gāoxìng rènshi nǐ.|Rất vui được quen bạn.
+我最近很好。|Wǒ zuìjìn hěn hǎo.|Dạo này tôi rất khỏe.
+你呢？|Nǐ ne?|Còn bạn?`.split("\n").map(s=>s.split("|"));
+// ngữ pháp: giải thích, rồi [câu hỏi, đáp án đúng, sai, sai]
+let G=[["<b>们 (men)</b> đặt sau từ chỉ người để thành số nhiều: 我 wǒ (tôi) → 我们 wǒmen (chúng tôi).",[["“Các bạn” là?","你们 nǐmen","你 nǐ","我们 wǒmen"],["“Bọn họ (nữ)” là?","她们 tāmen","她 tā","你们 nǐmen"],["们 dùng để làm gì?","Chỉ số nhiều cho người","Đặt câu hỏi","Nói lời cảm ơn"]]],
+["<b>你好 + đối tượng</b> để chào ai đó: 你好，老师！Nǐ hǎo, lǎoshī! (Chào thầy/cô!)",[["“Chào thầy/cô!” là?","你好，老师！Nǐ hǎo, lǎoshī!","老师，再见！Lǎoshī, zàijiàn!","你是老师吗？Nǐ shì lǎoshī ma?"],["Chào người cần lịch sự?","您好 nín hǎo","拜拜 báibái","你呢 nǐ ne"]]],
+["<b>我叫 + tên</b> để giới thiệu tên: 我叫安。Wǒ jiào Ān. (Tôi tên An.)",[["“Tôi tên Minh” là?","我叫明。Wǒ jiào Míng.","我是明。Wǒ hěn Míng.","叫我明吗？Jiào wǒ Míng ma?"],["Sau 我叫 là gì?","Tên","Giờ giấc","Lời xin lỗi"]]]];
+const rows=s=>s.split("\n").map(x=>x.split("|"));
+const W3=rows(`零|líng|0
+一|yī|1
+二|èr|2
+三|sān|3
+四|sì|4
+五|wǔ|5
+六|liù|6
+七|qī|7
+八|bā|8
+九|jiǔ|9
+十|shí|10
+二十|èrshí|20
+五十|wǔshí|50
+九十|jiǔshí|90
+百|bǎi|trăm
+千|qiān|nghìn
+万|wàn|mười nghìn (vạn)
+亿|yì|một trăm triệu
+两|liǎng|hai (trước 百, 千, 万)
+一百|yìbǎi|100
+两百|liǎngbǎi|200
+一千|yìqiān|1.000
+十万|shíwàn|100.000
+百万|bǎiwàn|một triệu
+千万|qiānwàn|mười triệu`);
+const S3=`一:yì 百:bǎi 零:líng 一:yī|101
+一:yì 百:bǎi 三:sān 十:shí 五:wǔ|135
+两:liǎng 百:bǎi 零:líng 八:bā|208
+三:sān 百:bǎi 五:wǔ 十:shí 六:liù|356
+一:yì 千:qiān 零:líng 五:wǔ|1.005
+两:liǎng 千:qiān 五:wǔ 百:bǎi 六:liù 十:shí|2.560
+一:yí 万:wàn 两:liǎng 千:qiān 三:sān 百:bǎi|12.300
+三:sān 万:wàn 零:líng 八:bā 十:shí|30.080`.split("\n").map(l=>{const [z,v]=l.split("|"),t=z.split(" ").map(s=>s.split(":"));return [t.map(x=>x[0]).join(" "),t.map(x=>x[1]).join(" "),v,t]});
+const P3=rows(`一百零一。|Yìbǎi líng yī.|101.
+两百零八。|Liǎngbǎi líng bā.|208.
+一千零二十。|Yìqiān líng èrshí.|1.020.
+一万零五。|Yíwàn líng wǔ.|10.005.
+两百五十万。|Liǎngbǎi wǔshí wàn.|2.500.000.`);
+const G3=[["<b>百 (bǎi)</b>: số + 百. Hàng ở giữa là 0 thì đọc 零 líng: 101 → 一百零一.",[["101 đọc là?","一百零一","一百一","一百十一"],["200 trong giao tiếp?","两百 liǎngbǎi","两十 liǎngshí","百二 bǎi èr"]]],
+["<b>千 (qiān)</b>: số + 千 + trăm + chục. Thiếu hàng thì thêm 零: 1.005 → 一千零五.",[["1.005 đọc là?","一千零五","一千五","一百零五"],["3.000 đọc là?","三千 sānqiān","三百 sānbǎi","三万 sānwàn"]]],
+["<b>万 (wàn)</b> = 10.000, là mốc đọc số lớn. Không nói 十千.",[["10.000 đọc là?","一万","十千","一千万"],["300.000 đọc là?","三十万","三百千","三万"]]]];
+const LS=[["Bài 2: Chào hỏi",W,S,P,G],["Bài 3: Số đếm",W3,S3,P3,G3]];
+function viet(){el("p","Viết pinyin cho từng câu (không cần dấu thanh)");
+const norm=s=>s.normalize("NFD").replace(/[^a-z]/gi,"").toLowerCase();
+const ins=P.map(x=>{el("p",`<b>${x[2]}</b>`);const i=el("input","");i.style.cssText="font:inherit;width:90%";i.autocapitalize="off";return i});
+el("br","");const out=el("div","");el("button","Chấm điểm",()=>{const ok=P.map((x,k)=>norm(ins[k].value)===norm(x[1]));out.innerHTML=`<h3>Điểm: ${Math.round(ok.filter(Boolean).length/P.length*10)}/10</h3>`+P.map((x,k)=>`<p>${ok[k]?"✔":"✘"} ${x[1]}</p>`).join("")})}
+const $=i=>document.getElementById(i),box=$("box");
+let score={};try{score=JSON.parse(localStorage.getItem("b2")||"{}")||{}}catch(e){}
+let day=0,tab=0,last,rec,url,gi=0,pi=0;
+function say(t,r){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/ /g,""));u.lang="zh-CN";u.rate=r||.85;speechSynthesis.speak(u)}
+function mark(k,ok){score[k]=ok?(score[k]||0)+1:0;try{localStorage.setItem("b2",JSON.stringify(score))}catch(e){}}
+// ưu tiên mục chưa thuộc
+function pick(L){const m=Math.min(...L.map(x=>score[x[0]]||0));let p=L.filter(x=>(score[x[0]]||0)==m&&x!==last);if(!p.length)p=L.filter(x=>x!==last);return last=p[Math.random()*p.length|0]}
+const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function el(tag,html,fn,p){const e=document.createElement(tag);e.innerHTML=html;if(fn)e.onclick=fn;(p||box).appendChild(e);return e}
+const msg=()=>{const m=el("div","");m.id="msg";return m};
+let Q,n,miss;
+function round(L){Q=mix(L);n=0;miss=new Set}
+function choices(x,L,show,done){const c=el("div","");c.className="col";const m=msg();let first=true;
+mix([x,...mix(L.filter(y=>y!==x&&y[2]!==x[2]&&y[1]!==x[1])).slice(0,3)]).forEach(y=>{const b=el("button",show(y),()=>{const ok=y===x;if(c.over)return;if(done){if(ok){c.over=true;done()}else miss.add(x)}if(first)mark(x[0],ok);first=false;
+if(ok){m.innerHTML=`Đúng! ${x[0].replace(/ /g,"")} · ${x[1]}`;say(x[0]);el("button","Câu tiếp ➜",draw)}else{m.textContent="Chưa đúng, thử lại nhé.";b.style.borderColor="var(--bad)"}},c)})}
+function words(){const R=[[0,9],[9,17],[17,25],[0,25],[0,25]][day];if(day>2)return W.slice();return W.slice(...R).concat(W.slice(0,R[0]).filter(w=>!((score[w[0]]||0)>=2)))}
+function nho(){if(!Q)round(words());
+if(n>=Q.length){const d=Q.length-miss.size;el("h3",`Điểm: ${Math.round(d/Q.length*10)}/10`);el("p",`Đúng ngay lần đầu ${d}/${Q.length} từ`);
+if(miss.size){el("p","Cần ôn lại:<br>"+[...miss].map(y=>y.join(" · ")).join("<br>"));el("button","Ôn từ sai",()=>{round([...miss]);draw()})}
+el("button","Chơi lại lượt này",()=>{round(words());draw()});return}
+const x=Q[n];el("p",`Câu ${n+1}/${Q.length}: Tiếng Trung của “<b>${x[2]}</b>” là gì?`);choices(x,W,y=>`${y[0]} · ${y[1]}`,()=>n++)}
+function nguPhap(){const [gt,q]=G[day];el("p",gt);if(gi>=q.length){el("h3","Xong phần ngữ pháp!");el("button","Làm lại",()=>{gi=0;draw()});return}
+const [hoi,...o]=q[gi];el("p",`<b>${hoi}</b>`);const c=el("div","");c.className="col";const m=msg();let over=false;
+mix(o).forEach(t=>el("button",t,()=>{if(over)return;if(t!==o[0]){m.textContent="Chưa đúng, thử lại nhé.";return}over=true;gi++;m.textContent="Đúng!";el("button","Câu tiếp ➜",draw)},c))}
+function ghep(){const x=pick(S),a=x[3],got=[];el("p",`<b>${x[2]}</b>`);const out=el("div","…"),bank=el("div",""),m=msg();
+const tile=w=>`<span style="font-size:28px">${w[0]}</span><br><small>${w[1]}</small>`;
+mix(a).forEach(w=>{const b=el("button",tile(w),()=>{if(w[0]!==a[got.length][0]){m.textContent="Chưa đúng thứ tự.";return}got.push(w);b.style.visibility="hidden";out.innerHTML=`<div class="zh">${got.map(y=>y[0]).join("")}</div>${got.map(y=>y[1]).join(" ")}`;m.textContent="";if(got.length==a.length){say(x[0]);el("button","Câu tiếp ➜",draw)}},bank)})}
+function nghe(){const x=pick(S);el("p","Nghe rồi chọn nghĩa");el("button","🔊 Nghe",()=>say(x[0]));el("button","🐢 Đọc chậm",()=>say(x[0],.5));choices(x,S,y=>y[2])}
+function ghiAm(){const m=el("div","");const r=el("button","🎙 Ghi âm",async()=>{if(rec&&rec.state=="recording"){rec.stop();r.textContent="🎙 Ghi lại";return}
+try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),d=[];rec=new MediaRecorder(st);rec.ondataavailable=e=>d.push(e.data);
+rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(d,{type:rec.mimeType}));m.innerHTML=`<audio controls src="${url}"></audio>`};
+rec.start();r.textContent="⏹ Dừng"}catch(e){m.textContent="Máy chưa cho ghi âm ở đây. Cô nói to rồi bấm nghe mẫu để so nhé."}})}
+function noi(zh,py,vi){el("p",`Nói bằng tiếng Trung:<br><b>${vi}</b>`);const a=el("div","");ghiAm();el("button","Đáp án + nghe mẫu",()=>{a.innerHTML=`<div class="zh" style="font-size:28px">${zh}</div>${py}`;say(zh)})}
+function cauNgan(){const x=pick(S);noi(x[0].replace(/ /g,""),x[1],x[2]);el("br","");el("button","Câu tiếp ➜",draw)}
+function doanDai(){const all=pi>=P.length,l=all?P:[P[pi]];el("p",all?"<b>Nói liền cả đoạn</b>":`Tập từng câu ${pi+1}/${P.length}`);noi(l.map(x=>x[0]).join(""),l.map(x=>x[1]).join(" "),l.map(x=>x[2]).join(" "));el("br","");
+el("button",all?"Tập lại từ đầu":"Nói được, câu tiếp ➜",()=>{pi=all?0:pi+1;draw()})}
+const D=[[["Nhớ từ",nho],["Ngữ pháp",nguPhap]],[["Nhớ từ",nho],["Ngữ pháp",nguPhap]],[["Nhớ từ",nho],["Ngữ pháp",nguPhap]],
+[["Ghép câu",ghep],["Nghe",nghe],["Nói câu ngắn",cauNgan]],[["Kiểm tra 25 từ",nho],["Viết pinyin",viet],["Nói cả đoạn",doanDai]]];
+let les=0;
+function draw(){if(rec&&rec.state=="recording")rec.stop();const nav=$("nav");nav.innerHTML="";
+LS.forEach((l,i)=>el("button",l[0],()=>{les=i;[,W,S,P,G]=LS[i];day=tab=gi=pi=0;Q=null;draw()},nav).className=i==les?"on":"");el("br","",null,nav);
+[1,2,3,4,5].forEach((d,i)=>el("button","Ngày "+d,()=>{day=i;tab=gi=pi=0;Q=null;draw()},nav).className=i==day?"on":"");el("br","",null,nav);
+D[day].forEach((t,i)=>el("button",t[0],()=>{tab=i;draw()},nav).className=i==tab?"on":"");box.innerHTML="";D[day][tab][1]();
+el("p",`<small>Đã thuộc (đúng ngay 2 lần liền): ${W.filter(w=>score[w[0]]>=2).length}/${W.length} từ</small>`)}
+draw();
+</script></body></html>
